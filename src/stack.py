@@ -28,6 +28,8 @@ p.add_argument("--top", type=int, default=0, help="keep only the N best members 
 p.add_argument("--exclude", default="", help="regex of member names to drop")
 p.add_argument("--params", default="{}")
 p.add_argument("--submit_name", default=None)
+p.add_argument("--focus", type=float, default=0.0,
+               help="fit L2 only on non-zone rows whose mean top-10 member logit-rank is above this train quantile")
 args = p.parse_args()
 
 tr = pd.read_csv(C.DATA / "train.csv"); te = pd.read_csv(C.DATA / "test.csv")
@@ -76,6 +78,19 @@ if args.top:
 names = [n for n, s in zip(names, sel) if s]; Xo, Xt = Xo[:, sel], Xt[:, sel]
 print(f"{len(names)} members in stack; best single {aucs[sel].max():.5f} ({names[0]})")
 
+flags = ["cvv_retry_count", "prior_disputes", "is_new_merchant", "is_foreign_transaction", "used_vpn",
+         "ip_country_mismatch", "billing_shipping_mismatch", "is_ai_generated_scam_attempt"]
+
+
+def zone(f):
+    f = f.copy()
+    for c in flags:
+        f[c] = f[c].astype(str).map({"True": 1, "False": 0}).fillna(f[c]).astype(float)
+    mr, v = f.merchant_risk_score, f.velocity_score
+    clean = f[flags].eq(0).all(axis=1)
+    return ((mr < 13.1) | ((mr <= 20) & (v <= 4.1)) | (clean & (((mr <= 33.8) & (v <= 4.1)) | ((mr <= 25) & (v <= 6))))).to_numpy()
+
+
 RAW = ["merchant_risk_score", "velocity_score", "cvv_retry_count", "customer_age", "txn_count_last_24h"]
 over = json.loads(args.params)
 
@@ -97,26 +112,18 @@ def fit_pred(Xa, ya, Xb, Ra=None, Rb=None):
 
 
 Rtr, Rte = tr[RAW].values.astype(np.float32), te[RAW].values.astype(np.float32)
+fit_mask = np.ones(len(y), bool)
+if args.focus:  # label-free mask: OOF member scores + zone rule only
+    s10 = Xo[:, :10].mean(1)
+    fit_mask = ~zone(tr) & (s10 > np.quantile(s10, args.focus))
+    print(f"focus: fitting on {fit_mask.mean():.2f} of rows, {y[fit_mask].sum() / y.sum():.4f} of frauds")
 oof = np.zeros(len(y))
 for k in range(C.N_FOLDS):
-    a, b = fold_id != k, fold_id == k
+    a, b = (fold_id != k) & fit_mask, fold_id == k
     oof[b], _ = fit_pred(Xo[a], y[a], Xo[b], Rtr[a], Rtr[b])
     print(f"fold {k} stack auc={roc_auc_score(y[b], oof[b]):.5f}", flush=True)
 auc_raw = roc_auc_score(y, oof)
-tp, m = fit_pred(Xo, y, Xt, Rtr, Rte)
-
-flags = ["cvv_retry_count", "prior_disputes", "is_new_merchant", "is_foreign_transaction", "used_vpn",
-         "ip_country_mismatch", "billing_shipping_mismatch", "is_ai_generated_scam_attempt"]
-
-
-def zone(f):
-    f = f.copy()
-    for c in flags:
-        f[c] = f[c].astype(str).map({"True": 1, "False": 0}).fillna(f[c]).astype(float)
-    mr, v = f.merchant_risk_score, f.velocity_score
-    clean = f[flags].eq(0).all(axis=1)
-    return ((mr < 13.1) | ((mr <= 20) & (v <= 4.1)) | (clean & (((mr <= 33.8) & (v <= 4.1)) | ((mr <= 25) & (v <= 6))))).to_numpy()
-
+tp, m = fit_pred(Xo[fit_mask], y[fit_mask], Xt, Rtr[fit_mask], Rte)
 
 auc = auc_raw
 if args.zones:
@@ -130,7 +137,7 @@ else:
 
 C.write_sub(args.submit_name or args.name, te["id"].values, tp)
 np.save(C.OOF / f"stack_{args.name}_oof.npy", oof)
-info = {"cv": auc, "cv_nozones": auc_raw, "l2": args.l2, "C": args.C, "n_members": len(names)}
+info = {"cv": auc, "cv_nozones": auc_raw, "l2": args.l2, "C": args.C, "focus": args.focus, "n_members": len(names)}
 if args.l2 == "lr":
     info["members"] = dict(zip(names, np.round(m.coef_[0], 4).tolist()))
 (C.OUT / "notes").mkdir(exist_ok=True)
