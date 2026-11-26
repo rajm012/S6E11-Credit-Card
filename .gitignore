@@ -1,0 +1,8 @@
+data/
+oof/
+submissions/
+catboost_info/
+__pycache__/
+*.zip
+*.npy
+*.parquet
