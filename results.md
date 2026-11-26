@@ -16,3 +16,8 @@ Original data hurts. Shallow trees (2–4 leaves) best. Digit keys + per-value T
 | 9 | stack LR, 202 members (+alexchilton, xiffly npz, weni BPE/TabM, RealMLP, next2060) | C=0.05 / 0.005 / 0.5 | 0.95232 / **0.95238** / 0.95236 | – | flat in C |
 | 10 | stack LightGBM L2 (4 leaves) + 5 raw cols | – | 0.95167 | – | worse than LR |
 | 11 | stack LR top-40 / top-100 members | C=0.005 | 0.95156 / 0.95217 | – | weak-but-diverse members matter |
+| 12 | + TabPFN-3.5, TabICL-v2 (DavutKursun TFM outputs), GPT-2 storyteller seed 2027 (assembled from per-fold parts, OOF 0.95020) | LR C=0.005, 208 members | **0.95246** | **0.95272** | LMs get the largest weights (0.39 / 0.35 / 0.24) |
+| 13 | same, C=0.001 / 0.002 | | 0.95207 / 0.95230 | – | C=0.005 best |
+
+Wall: public notebooks validated on labelled rows plateau at nested CV ≈ 0.9526 (DavutKursun, goodpjw2008, alexchilton).
+TPU queue (src/tpu_queue.sh): GPT-2 target-first storyteller seeds 31, 777, 4242 → pushed when the account's TPU slot is free.

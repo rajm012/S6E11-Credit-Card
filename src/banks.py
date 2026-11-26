@@ -52,8 +52,8 @@ def _read(f):
 
 def _stem(name):
     s = name.lower()
-    s = re.sub(r"(^|[_\-.])(oof|test|tst|te|pred|preds|predictions|valid|val|sub|submission)(?=[_\-.]|$)", r"\1", s)
-    return re.sub(r"[_\-.]+", "_", s).strip("_")
+    s = re.sub(r"(^|[_\-./])(oof|test|tst|te|pred|preds|predictions|valid|val|sub|submission)(?=[_\-./]|$)", r"\1", s)
+    return re.sub(r"[_\-./]+", "_", s).strip("_")
 
 
 def load_bank(root, y, min_auc=0.90, max_auc=0.957, verbose=True):
