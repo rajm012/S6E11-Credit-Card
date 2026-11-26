@@ -20,6 +20,7 @@ p.add_argument("--seed", type=int, default=0)
 p.add_argument("--folds", default="0,1,2,3,4")
 p.add_argument("--device", default="cuda")
 p.add_argument("--jobs", type=int, default=8)
+p.add_argument("--mask", default="", help="bool .npy over train rows: fit only on these (val/test still scored on all)")
 args = p.parse_args()
 over = json.loads(args.params)
 
@@ -38,6 +39,9 @@ for k, (a, b) in enumerate(C.folds(y.astype(int))):
     if k not in use_folds:
         continue
     Ea, Eb, Et = F.fold_te(Ktr, y, a, b, Kte, m=args.m, seed=args.seed + k)
+    if args.mask:  # specialist: keep TE fitted on all training rows, fit the model on masked rows only
+        mk = np.load(args.mask)[a]
+        a, Ea = a[mk], Ea[mk]
     La, Lb, Lt = F.logit(Ea), F.logit(Eb), F.logit(Et)
     if args.raw:
         Xa = np.hstack([La, RAWtr[a], CNTtr[a]]); Xb = np.hstack([Lb, RAWtr[b], CNTtr[b]]); Xt = np.hstack([Lt, RAWte, CNTte])
