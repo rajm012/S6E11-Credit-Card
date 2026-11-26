@@ -1,0 +1,283 @@
+######## 759313
+Topic #759313: Experiment log + two generator fingerprints: what helped and what didn't
+  Author: DavutKursun
+  Posted: 2026-11-14 23:03:21.079000
+  Votes: 3  Comments: 12
+
+I've been running controlled experiments on fixed 5-fold CV (StratifiedKFold, seed 42, early stopping on an inner split, never on the scored fold) and logging every result. Sharing what I found in case it saves someone time.
+
+What helped and what didn't
+
+
+
+Tuning XGBoost with Optuna gave the largest single gain: +0.0012 CV (0.94600 → 0.94718). The best trials all preferred shallow trees (depth 3–4), low colsample_bytree (~0.35–0.5) and high gamma.
+
+Frequency (count) features were the only hand-crafted features that helped (+0.00026). flag_count, auth × CVV and risk-vs-category had no effect or made things slightly worse.
+
+Appending the original dataset hurt (−0.00028), probably because its distributions differ noticeably from the synthetic data.
+
+An MLP was the most different model (rank correlation 0.91 with the GBDTs), but it was 0.006 weaker and hill climbing gave it zero weight.
+
+CV and the public LB moved in the same direction across all my submissions (0.94681 → 0.94748).
+
+
+Two generator fingerprints (first pointed out in other notebooks; credits in mine)
+
+
+
+account_balance_usd has only 43k distinct values in 700k rows. One value repeats 974 times, and repeated values carry their own fraud rate (0.87% to 2.46% among the top 10).
+
+The first decimal digit is not independent of the label: the fraud rate by first decimal varies 1.74x for hours_since_last_txn and 1.76x for velocity_score (chi-square p &lt; 1e-57).
+
+
+Raw-feature trees can barely use either signal, so the next version adds per-value target encoding and digit keys, built strictly in-fold, with a label-shuffle test to check for leakage.
+
+Notebook with all tables and the heatmap: https://www.kaggle.com/code/davutkursun/s6e11-what-worked-what-didn-t-lb-0-9475
+
+Has anyone found a way to make the original data useful here? And did anyone else see the digit effect in velocity_score?
+
+Comments:
+├─ ZavodRobotov (2026-11-18 16:45:39.227000) [+1]
+│  depth 3–4 is very small, this means that you set improper range for some parameters for Optuna. Try tune by youself, without optuna
+  ├─ DavutKursun (2026-11-18 17:03:15.727000) [+0]
+  │  Thanks for feedback I will try your suggestion. II will share updates here
+  ├─ DavutKursun (2026-11-20 17:23:33.320000) [+0]
+  │  Thanks, that was a fair point, so I tested it directly instead of trusting the search. I held everything fixed and changed only the tree size, from 2 to 64 leaves, on all five folds, with and witho...
+    ├─ ZavodRobotov (2026-11-22 08:31:50.600000) [+0]
+    │  Did you really set n_estimators=20000? It is very big count, more than data count in you dataset. You observe overfitting by this reason. 4 leaves is very small count, so you model behave like simp...
+├─ Louis Zango (2026-11-18 09:16:06.237000) [+1]
+│  nice job, thanks
+  ├─ DavutKursun (2026-11-18 17:04:05.950000) [+0]
+  │  Thank you for your kind words.
+├─ DavutKursun (2026-11-16 04:47:30.577000) [+0]
+│  V10 + V11: one null result, and CV and the board disagreeing
+│  
+│  V10, TabM on the encodings. OOF 0.94918, with rank correlation 0.969 to my best tree model (lower than RealMLP's 0.977). Still, it got ...
+├─ DavutKursun (2026-11-15 20:45:34.157000) [+0]
+│  V9 update: public prediction banks + a logistic stacker (public LB 0.95178 → 0.95263)
+│  
+│  V9 adds two CC0 datasets made on the same folds and stacks everything with a logistic regression on logit-rank...
+├─ DavutKursun (2026-11-15 18:52:38.203000) [+0]
+│  V8 update: a neural net next to the trees (CV +0.00026, public LB 0.95138 → 0.95178)
+│  
+│  I added RealMLP (pytabkit) with the features and settings from yekenot's PS|S6|E11: RealMLP · PyTabKit, trained...
+├─ DavutKursun (2026-11-15 10:58:25.510000) [+0]
+│  Update (notebook V6): a one-fold ladder of what each idea adds (quick 4-leaf XGBoost on fold 0):
+│  
+│  
+│  
+│  raw features, 31 leaves: 0.94317
+│  
+│  + cents as plain numbers: +0.00117
+│  
+│  + per-value encodings: +0.0...
+├─ DavutKursun (2026-11-15 07:44:50.833000) [+0]
+│  Update (notebook V5): four models trained on the in-fold encodings (3-leaf LightGBM, 4-leaf XGBoost, a GLM on the encoding logits, and 4-leaf XGBoost started from the GLM's logit), each refitted on...
+├─ DavutKursun (2026-11-15 07:00:57.247000) [+0]
+│  Update (notebook V4): before training on target encodings, I measured how much CV lies when the encoder is fitted the wrong way. Fold 0 is held out as a stand-in for the test set, fold 1 plays the ...
+######## 758700
+Topic #758700: Is your CV supporting the rise in leaderboard score?
+  Author: Ravi Ramakrishnan
+  Posted: 2026-11-12 18:53:19.761000
+  Votes: 5  Comments: 16
+
+Hello all,
+
+My local CV is rising on regular basis, as I explore new features and model options to strengthen my ensemble, but it is nowhere close to the highs on the leaderboard a lot of participants are achieving. Is your CV supporting your leaderboard jumps or are these jumps emanating from probing activities?
+
+Regards,
+Ravi R
+
+Comments:
+├─ Naji (2026-11-24 15:42:56.760000) [+1]
+│  Enjoy the last column 🔴:
+│  
+│  
+│  
+│  
+│  #
+│  Team
+│  Members
+│  Score
+│  Entries
+│  UserJoinedKaggle
+│  
+│  
+│  
+│  
+│  1
+│  Jason Seol
+│  jasonseol
+│  0.97051
+│  47
+│  🔴 8 days
+│  
+│  
+│  2
+│  Sean Lee
+│  snleee
+│  0.96474
+│  1
+│  🔴 6 days
+│  
+│  
+│  3
+│  Dharun MK
+│  dharunmk
+│  0.96423
+│  134
+│  ~...
+├─ Shivam (2026-11-24 12:13:23.677000) [+1]
+│  Yes, I think mine is going good.
+│  
+│  My CV was initially bit higher than LB, but in the last few days for every submission, my LB is a bit higher than my local CV score.
+  ├─ Naji (2026-11-24 13:13:23.423000) [+1]
+  │  What is your CV/LB? 
+  │  My 0.95264 0.95301
+    ├─ Ravi Ramakrishnan (2026-11-24 14:07:45.820000) [+1]
+    │  Mine is also around the same level @najiama 
+    │  Adding models after a while starts hurting the CV scheme…
+    │  
+    │  Current score of 0.96+++ is surely not backed by CV
+    ├─ Naji (2026-11-24 14:51:39.260000) [+0]
+    │  Yes, look at
+    │  
+    │  [Deleted] 616b0db9-f0b0-4d39-8d48-ef94224c09a9
+    │  
+    │  [Deleted] 07a7ffd9-e51f-4f93-a1ff-49fb6bb6a5d8
+    │  
+    │  both had Entries=10 and Last=1d
+    │  
+    │  Even better  look at
+    ├─ Shivam (2026-11-24 14:55:30.453000) [+1]
+    │  Mine latest submission has a CV of 0.952643 and LB as 0.95301, quite similar as yours.
+    ├─ Shivam (2026-11-24 14:57:00.027000) [+1]
+    │  Something sure is fishy here.
+    │  
+    │  Let's see what happens in a week.
+    ├─ Thillaiambalam Arumugam (2026-11-24 15:02:17.373000) [+2]
+    │  same with me, adding more models either not improving current score or mostly hurts. My CV/LB is 0.95276 / 0.95335. Any further pushing affects the scores.
+    ├─ Arko Bera (2026-11-25 06:20:18.070000) [+2]
+    │  Mine is around the same CV - 0.95241 and LB 0.95317
+    ├─ Mohammed Majeed (2026-11-25 07:38:53.870000) [+1]
+    │  Idk how Others are chasing those scores?, but  after a particular threshold adding more models hurt my cv more my top cv was 0.95XX the abnormal gains in the LB don't make sense at all and adding t...
+    ├─ Ravi Ramakrishnan (2026-11-25 11:02:38.353000) [+1]
+    │  Agreed.
+    │  I think any score in the range of 0.9520 to 0.9535 can be explained by cv. Anything more than 0.96++ is surely some probing or shady technique @mojjeed
+├─ ZavodRobotov (2026-11-18 16:40:38.827000) [+-1]
+│  New datasets may contain distortions in feature spaces—situations where, within a certain region of the feature space, the distribution of the target variable in the dataset does not match the true...
+├─ IDENTITY (2026-11-14 21:36:31.920000) [+0]
+│  @ravi20076  My local cv seems to rise in small gains but shows very less, or negative results on the public lb. for example, my 0.9508 local cv gave 0.94969 cv on public lb but m local cv score aft...
+  ├─ Naji (2026-11-14 23:04:03.120000) [+2]
+  │  my 0.9508 local cv gave 0.94969 cv on public lb
+  │  
+  │  
+  │  English is not my native language, can you please explain?
+├─ Thillaiambalam Arumugam (2026-11-13 08:41:19.057000) [+1]
+│  Been trying out different models, langauge models and stacker options, but my honest CV struggles to even rise by 1e-5 after the initial few gains, really far from what top leaderboard looks like. ...
+├─ Yao Mao (2026-11-12 19:10:48.657000) [+-5]
+│  you have to be patient . maybe you are right . you maybe smarter than others
+######## 761383
+Topic #761383: Own OOF + refit test predictions on the standard folds (digit-TE shallow trees + GLM, CC0)
+  Author: Anelie
+  Posted: 2026-11-23 22:26:20.547000
+  Votes: 2  Comments: 1
+
+Hi everyone,
+
+I published out-of-fold and test predictions of my own single models, in case they are useful for your blends.
+
+Dataset: S6E11 OOF + test: digit-TE shallow trees, GLM (CC0)
+
+Folds: StratifiedKFold(5, shuffle=True, random_state=42), the same split as the other public OOF banks. A fold column is included so you can check it.
+
+
+
+
+model
+OOF AUC
+
+
+
+
+LightGBM, 3 leaves, encoder seed 1
+0.95040
+
+
+LightGBM, 4 leaves
+0.95039
+
+
+XGBoost, depth 2
+0.95028
+
+
+GLM on target-encoding logits
+0.94928
+
+
+
+
+All models use in-fold m-estimate target encoding of every exact value plus digit keys of the six float columns (recipe from goodpjw2008, alexchilton and evgendvorkin's EDA). Test predictions are full-data refits.
+
+Two things I measured along the way:
+
+
+
+Original dataset as lookup features hurt: −0.001 to −0.0015 AUC per fold for the same LightGBM. The synthetic relationships differ from the original ones.
+
+scale_pos_weight=5 did not help: OOF 0.95039 → 0.95029, worse on 2 of 5 folds and flat on the rest.
+
+
+A hill-climbed blend of these models gives OOF 0.95068 / public LB 0.95120. The GLM gets 20% weight despite being the weakest model alone, while XGBoost gets 0 (too similar to LightGBM).
+
+Upvotes are appreciated. Happy blending!
+
+Comments:
+├─ Anelie (2026-11-24 16:39:03.070000) [+0]
+│  Update (v2 of the dataset): added two GLM-boost models (logistic regression on the target encodings, then 4-leaf LightGBM started from its logit via init_score):
+│  
+│  
+│  
+│  
+│  model
+│  OOF AUC
+│  
+│  
+│  
+│  
+│  GLM-boost
+│  0.9...
+######## 760703
+Topic #760703: Do deeper trees help here? 2 to 64 leaves on all five folds
+  Author: DavutKursun
+  Posted: 2026-11-20 17:35:34.599000
+  Votes: 1  Comments: 2
+
+I was asked whether my tuned XGBoost stopped at depth 3–4 only because the search range was too narrow. So I held everything fixed except the number of leaves per tree (2, 3, 4, 8, 16, 32, 64), on the same five folds, with and without in-fold target encodings.
+
+
+
+The best size is 3 or 4 leaves on the raw columns and 2 or 3 with the encodings. No fold prefers 8 or more.
+
+From 4 leaves upward every doubling lowers the mean AUC. From 2 to 64 leaves the loss is 0.0017 on the raw columns and 0.0036 with the encodings, in all five folds.
+
+With the encodings, stumps are level with 3 leaves (0.95001 vs 0.94997): the target is close to a sum of per-column effects.
+
+Bigger trees were not short of budget: every size could use up to 5,000 rounds with the same early stopping.
+
+
+
+Notebook: https://www.kaggle.com/code/davutkursun/s6e11-deeper-trees-lose-2-64-leaves-on-5-folds
+
+Has anyone seen a feature set here where bigger trees do win?
+
+Comments:
+├─ Shivam (2026-11-24 12:17:53.047000) [+0]
+│  Yeah, as the graph suggests - shallow trees worked much better. It's the same for me as well.
+├─ DavutKursun (2026-11-20 20:42:58.003000) [+0]
+│  Update: two follow-up tests are now in the notebook.
+│  
+│  
+│  
+│  Can tuning rescue big trees? Every size got the same twelve settings. 64-leaf trees gain +0.0022 (mostly from a lower learning rate), stumps ...
