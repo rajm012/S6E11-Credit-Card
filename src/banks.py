@@ -28,6 +28,14 @@ def _cols(df):
 
 
 def _read(f):
+    if f.suffix == ".npz":
+        z = np.load(f, allow_pickle=False)
+        out = {}
+        for k in z.files:
+            a = z[k]
+            if a.ndim == 1 and a.shape[0] in (NTR, NTE):
+                out[(re.sub(r"^(oof|test|tst)_?|_?(oof|test|tst)$", "", k) or "_") + "@" + k] = a.astype(float)
+        return out
     if f.suffix == ".npy":
         a = np.load(f, allow_pickle=False)
         if a.ndim == 1:
@@ -52,20 +60,26 @@ def load_bank(root, y, min_auc=0.90, max_auc=0.957, verbose=True):
     root = Path(root)
     oofs, tests = {}, {}
     for f in sorted(root.rglob("*")):
-        if not f.is_file() or f.suffix not in (".csv", ".parquet", ".npy") or f.stat().st_size < 1e5:
+        if not f.is_file() or f.suffix not in (".csv", ".parquet", ".npy", ".npz") or f.stat().st_size < 1e5:
             continue
         try:
             cols = _read(f)
         except Exception as e:  # noqa
             continue
         for c, v in cols.items():
+            c = c.split("@")[0]
             key = _stem(str(f.relative_to(root).with_suffix(""))) + ("" if c in ("_", C.TARGET, "pred", "prediction") else "__" + c)
             if len(v) == NTR:
                 oofs[key] = v
             elif len(v) == NTE:
                 tests[key] = v
     members = {}
+    bad = re.compile(r"stack|blend|ensemble|hill|wide|mix|submission|ladder|board|step_|frontier|meta|l2_|level2", re.I)
     for k, o in oofs.items():
+        if bad.search(k):  # second-level files may have in-sample label fits -> leak into our stack
+            if verbose:
+                print(f"  skip {k}: looks like a stack/blend")
+            continue
         t = tests.get(k)
         if t is None:
             # fall back: unique test entry whose stem shares the base name
