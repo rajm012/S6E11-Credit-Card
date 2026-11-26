@@ -5,12 +5,15 @@ import pandas as pd
 from sklearn.model_selection import StratifiedKFold
 from sklearn.metrics import roc_auc_score
 
+import os
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data"
-OOF = ROOT / "oof"
-SUB = ROOT / "submissions"
-OOF.mkdir(exist_ok=True)
-SUB.mkdir(exist_ok=True)
+DATA = Path(os.environ.get("DATA_DIR", ROOT / "data"))
+ORIG = Path(os.environ.get("ORIG_FILE", DATA / "original" / "credit_card_fraud_2026.csv"))
+OUT = Path(os.environ.get("OUT_DIR", ROOT))
+OOF = OUT / "oof"
+SUB = OUT / "submissions"
+OOF.mkdir(parents=True, exist_ok=True)
+SUB.mkdir(parents=True, exist_ok=True)
 
 TARGET = "is_fraud"
 NUM = ["amount_usd", "hours_since_last_txn", "txn_count_last_24h", "distance_from_home_km",
@@ -27,7 +30,10 @@ SEED = 42
 def load():
     tr = pd.read_csv(DATA / "train.csv")
     te = pd.read_csv(DATA / "test.csv")
-    og = pd.read_csv(DATA / "original" / "credit_card_fraud_2026.csv").drop(columns=["transaction_id"])
+    if ORIG.exists():
+        og = pd.read_csv(ORIG).drop(columns=["transaction_id"])
+    else:  # original data is optional (it hurt CV per discussions)
+        og = tr.iloc[:0].copy()
     og["id"] = -1
     for df in (tr, te, og):
         for c in BOOL:
