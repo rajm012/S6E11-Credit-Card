@@ -1,0 +1,24 @@
+56 key columns
+fold 0 auc=0.94774 iters=0 t=9s
+fold 1 auc=0.94940 iters=0 t=18s
+fold 2 auc=0.95458 iters=0 t=27s
+fold 3 auc=0.95005 iters=0 t=36s
+fold 4 auc=0.94378 iters=0 t=44s
+== glm_te_spec50 CV AUC 0.94906 (folds 0,1,2,3,4)
+56 key columns
+/home/rajm012/miniconda3/lib/python3.13/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+fold 0 auc=0.94906 iters=2423 t=80s
+/home/rajm012/miniconda3/lib/python3.13/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+fold 1 auc=0.95071 iters=2106 t=148s
+/home/rajm012/miniconda3/lib/python3.13/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+fold 2 auc=0.95527 iters=2391 t=455s
+/home/rajm012/miniconda3/lib/python3.13/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+fold 3 auc=0.95076 iters=2493 t=660s
+/home/rajm012/miniconda3/lib/python3.13/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+fold 4 auc=0.94456 iters=3034 t=771s
+== lgb_te_l3_spec50 CV AUC 0.94997 (folds 0,1,2,3,4)

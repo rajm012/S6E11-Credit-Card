@@ -20,6 +20,8 @@ Original data hurts. Shallow trees (2–4 leaves) best. Digit keys + per-value T
 | 13 | same, C=0.001 / 0.002 | | 0.95207 / 0.95230 | – | C=0.005 best |
 | 14 | stack fit on non-zone rows only / + spline basis on top-4 LMs | C=0.005 | 0.95253 / 0.95246 | – | splines no gain |
 | 15 | **s6_f06**: fit L2 only on non-zone rows with mean top-10 logit-rank above train quantile q (label-free mask) | q=0.3/0.5/0.6/0.7/0.8 | 0.95254/.95259/**.95259**/.95259/.95262 | **0.95326** (q=0.6) | focus on the hard region; low rows still scored by the same model |
+| 16 | + public banks bizziberri (digit-TE trees), sometimessubodh (10 GBDT/MLP), amanatar s24 BPE; amanatar blends excluded | s7_f06 | 0.95261 | – | noise-level gain |
+| 17 | + own hard-region specialists (GLM / LGB-3 fit on top-50% rows) | s8_f06 | 0.95263 | – | specialists: GLM deduped, LGB weight −0.02; no gain |
 
 Wall: public notebooks validated on labelled rows plateau at nested CV ≈ 0.9526 (DavutKursun, goodpjw2008, alexchilton).
 TPU queue (src/tpu_queue.sh): GPT-2 target-first storyteller seeds 31, 777, 4242 → pushed when the account's TPU slot is free.
