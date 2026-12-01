@@ -1,4 +1,4 @@
-# Kaggle Playground Series S6E11 — Credit Card Fraud Detection
+# Kaggle Playground Series S6E11 — Credit Card Fraud Detection (10/3768)
 
 Competition: https://www.kaggle.com/competitions/playground-series-s6e11
 
