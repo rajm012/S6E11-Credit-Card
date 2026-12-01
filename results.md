@@ -25,3 +25,18 @@ Original data hurts. Shallow trees (2–4 leaves) best. Digit keys + per-value T
 
 Wall: public notebooks validated on labelled rows plateau at nested CV ≈ 0.9526 (DavutKursun, goodpjw2008, alexchilton).
 TPU queue (src/tpu_queue.sh): GPT-2 target-first storyteller seeds 31, 777, 4242 → pushed when the account's TPU slot is free.
+
+## Final result (competition closed 2026-11-30 23:59 UTC)
+
+**Rank 10 / 3,768 teams**, private AUC 0.94975 (s6_f06). Top 3: 0.95019 / 0.95006 / 0.95006; gap to 3rd 0.00031.
+
+| Submission | Nested CV | Public | Private |
+|---|---|---|---|
+| s6_f06 (focused LR stack) | 0.95259 | 0.95326 | **0.94975** |
+| s5_lr | 0.95246 | 0.95272 | 0.94961 |
+| stack_v1 | 0.95229 | 0.95262 | 0.94945 |
+| glm_te | 0.94913 | 0.94870 | 0.94630 |
+
+- CV, public and private order agree for all four submissions: the nested-CV validation was honest, and the focus trick held on private (+0.00014 over s5_lr).
+- Final two submissions were never selected by hand; s6_f06 was the best private score regardless.
+- Work paused 2026-11-27 at the user's request. GPT-2 seed 31 finished on Kaggle but was never stacked; seeds 777 and 4242 never ran. Each GPT-2 seed had added roughly +0.0001 to the stack.
