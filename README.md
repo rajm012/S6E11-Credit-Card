@@ -55,12 +55,6 @@ Predict the probability that a credit-card transaction is fraudulent (`is_fraud`
 - **Boolean**: `is_foreign_transaction`, `is_new_merchant`, `used_vpn`, `ip_country_mismatch`,
   `billing_shipping_mismatch`, `is_ai_generated_scam_attempt`
 
-### EDA notes (single-feature AUC)
-`merchant_risk_score` 0.749, `velocity_score` 0.711, `cvv_retry_count` 0.708, `auth_method` 0.687,
-`is_new_merchant` 0.642, `merchant_category` 0.639, `customer_age` 0.625, `txn_count_last_24h` 0.620.
-Several features (`card_age_months`, `time_of_day_hour`, `distance_from_home_km`, `account_balance_usd`)
-look like near-noise on their own.
-
 ## Layout
 ```
 src/common.py      paths, data loading, folds, OOF bookkeeping
@@ -84,7 +78,3 @@ python src/train_te.py --model lgb --name lgb_te_l3 --params '{"num_leaves":3}'
 # put public OOF banks in data/banks/<owner>_<dataset>/ (kaggle datasets download ... --unzip)
 python src/stack.py --name s6_f06 --C 0.005 --focus 0.6 --rebuild 1
 ```
-
-## Validation
-5-fold StratifiedKFold (seed 42) on the competition train set, with the same fold IDs for every model so the
-OOF predictions can be stacked. Target encodings are nested (inner 5-fold) inside each training fold.
