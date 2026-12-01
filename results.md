@@ -24,7 +24,7 @@ Original data hurts. Shallow trees (2–4 leaves) best. Digit keys + per-value T
 | 17 | + own hard-region specialists (GLM / LGB-3 fit on top-50% rows) | s8_f06 | 0.95263 | – | specialists: GLM deduped, LGB weight −0.02; no gain |
 
 Wall: public notebooks validated on labelled rows plateau at nested CV ≈ 0.9526 (DavutKursun, goodpjw2008, alexchilton).
-TPU queue (src/tpu_queue.sh): GPT-2 target-first storyteller seeds 31, 777, 4242 → pushed when the account's TPU slot is free.
+Extra GPT-2 seeds (31, 777, 4242) were queued on a Kaggle TPU; only seed 31 finished, after work paused, and it was never stacked.
 
 ## Final result (competition closed 2026-11-30 23:59 UTC)
 

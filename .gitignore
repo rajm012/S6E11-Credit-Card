@@ -6,3 +6,7 @@ __pycache__/
 *.zip
 *.npy
 *.parquet
+kaggle_jobs/
+notes/*.log
+notes/*.out
+notes/log_*.txt
